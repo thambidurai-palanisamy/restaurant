@@ -1,0 +1,24 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rms_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       rms_db
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: rmspassword123
+    ports:
+      - "5432:5432"
+    volumes:
+      - rms_pgdata:/var/lib/postgresql/data
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rms_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  rms_pgdata:
